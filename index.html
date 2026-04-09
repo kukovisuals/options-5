@@ -3,155 +3,186 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>TSLA — OPTIONS CITY</title>
+<title>OPTIONS CITY — TSLA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg:      #05070a;
-  --call:    #ff7040;
-  --put:     #4090ff;
-  --signal:  #ffe040;
-  --white:   #e8eef2;
-  --dim:     #3a5060;
-  --mono:    'IBM Plex Mono', monospace;
-  --display: 'Bebas Neue', sans-serif;
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#05070a;--border:rgba(255,255,255,0.06);
+  --call:#ff7040;--put:#4090ff;--signal:#ffe040;
+  --white:#e8eef2;--dim:#3a5060;
+  --mono:'IBM Plex Mono',monospace;--disp:'Bebas Neue',sans-serif;
 }
-html, body { width:100%; height:100%; background:var(--bg); overflow:hidden; }
-
-#three-canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+html,body{width:100%;height:100%;background:var(--bg);overflow:hidden;font-family:var(--mono);}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;}
 
 /* TOPBAR */
-#topbar {
-  position:fixed; top:0; left:0; right:0; height:48px;
-  background:rgba(5,7,10,0.88);
-  border-bottom:1px solid rgba(255,255,255,0.06);
-  display:flex; align-items:center; gap:0;
-  padding:0 20px; z-index:100;
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:46px;
+  background:rgba(5,7,10,.92);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 18px;z-index:100;
   backdrop-filter:blur(10px);
-  font-family:var(--mono);
 }
-.tb-logo { font-family:var(--display); font-size:20px; letter-spacing:0.14em; color:var(--white); margin-right:16px; }
-.tb-stat { display:flex; flex-direction:column; gap:1px; padding:0 14px; border-left:1px solid rgba(255,255,255,0.06); }
-.tb-lbl  { font-size:9px; color:var(--dim); letter-spacing:0.1em; text-transform:uppercase; }
-.tb-val  { font-size:13px; font-weight:500; color:var(--white); }
-.tb-val.call   { color:var(--call); }
-.tb-val.put    { color:var(--put); }
-.tb-val.signal { color:var(--signal); }
-#tb-verdict {
-  margin-left:auto;
-  font-family:var(--display); font-size:26px; letter-spacing:0.1em;
-  transition:color .4s, text-shadow .4s;
+.tbl{font-family:var(--disp);font-size:18px;letter-spacing:.14em;color:var(--white);margin-right:14px;}
+.tbs{display:flex;flex-direction:column;gap:1px;padding:0 12px;border-left:1px solid var(--border);}
+.tbl2{font-size:8px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;}
+.tbv{font-size:12px;font-weight:500;color:var(--white);}
+.tbv.c{color:var(--call);}.tbv.p{color:var(--put);}.tbv.s{color:var(--signal);}
+#verd{
+  margin-left:auto;font-family:var(--disp);font-size:24px;letter-spacing:.1em;
+  transition:color .4s,text-shadow .4s;
 }
-#tb-verdict.LONG    { color:#00e5a0; text-shadow:0 0 20px rgba(0,229,160,0.5); }
-#tb-verdict.SHORT   { color:#ff3a5e; text-shadow:0 0 20px rgba(255,58,94,0.5); }
-#tb-verdict.NEUTRAL { color:var(--dim); }
+#verd.LONG{color:#00e5a0;text-shadow:0 0 18px rgba(0,229,160,.5);}
+#verd.SHORT{color:#ff3a5e;text-shadow:0 0 18px rgba(255,58,94,.5);}
+#verd.NEUTRAL{color:var(--dim);}
+
+/* PLAYBAR */
+#pbar{
+  position:fixed;bottom:0;left:0;right:0;height:52px;
+  background:rgba(5,7,10,.95);border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:0 18px;z-index:100;
+  backdrop-filter:blur(10px);
+}
+#brst{width:26px;height:26px;border-radius:3px;border:1px solid var(--border);
+  background:transparent;color:var(--dim);font-size:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:color .15s;flex-shrink:0;}
+#brst:hover{color:var(--white);}
+#bplay{width:32px;height:32px;border-radius:50%;
+  border:1px solid rgba(255,224,64,.4);background:rgba(255,224,64,.08);
+  color:var(--signal);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .15s,border-color .15s;flex-shrink:0;line-height:1;padding:0;}
+#bplay:hover{background:rgba(255,224,64,.2);}
+#bplay.on{color:var(--white);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.06);}
+.spd{font-size:9px;padding:3px 7px;border-radius:2px;border:1px solid var(--border);
+  background:transparent;color:var(--dim);cursor:pointer;font-family:var(--mono);transition:all .12s;}
+.spd:hover{color:var(--white);}
+.spd.on{color:var(--signal);border-color:rgba(255,224,64,.4);background:rgba(255,224,64,.07);}
+#tlw{flex:1;position:relative;height:22px;cursor:pointer;display:flex;align-items:center;}
+#tltr{position:absolute;left:0;right:0;height:3px;background:rgba(255,255,255,.06);border-radius:2px;}
+#tlfi{position:absolute;left:0;height:3px;background:var(--signal);border-radius:2px;width:0%;pointer-events:none;}
+#tlth{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--signal);
+  border:2px solid var(--bg);top:50%;transform:translate(-50%,-50%);left:0%;
+  box-shadow:0 0 6px rgba(255,224,64,.5);pointer-events:none;}
+#tlti{position:absolute;left:0;right:0;top:100%;margin-top:3px;pointer-events:none;}
+.tltl{position:absolute;font-size:8px;color:var(--dim);transform:translateX(-50%);white-space:nowrap;}
+#pbt{font-family:var(--disp);font-size:20px;letter-spacing:.06em;color:var(--signal);min-width:60px;text-align:right;flex-shrink:0;}
+#pbi{font-size:9px;color:var(--dim);min-width:90px;text-align:right;flex-shrink:0;line-height:1.7;}
 
 /* TOOLTIP */
-#tooltip {
-  position:fixed; display:none; z-index:200;
-  background:rgba(5,7,10,0.96);
-  border:1px solid rgba(255,255,255,0.1);
-  padding:12px 16px; font-family:var(--mono); font-size:10px; line-height:2;
-  pointer-events:none; min-width:210px;
-  backdrop-filter:blur(8px);
+#tip{
+  position:fixed;display:none;z-index:200;
+  background:rgba(5,7,10,.97);border:1px solid rgba(255,255,255,.1);
+  padding:12px 16px;font-size:10px;line-height:2;pointer-events:none;
+  min-width:210px;backdrop-filter:blur(8px);
 }
-.tt-head { font-family:var(--display); font-size:22px; letter-spacing:0.08em; margin-bottom:6px; }
-.tt-row  { display:flex; justify-content:space-between; gap:20px; }
-.tt-lbl  { color:var(--dim); }
-.tt-val  { color:var(--white); font-weight:500; }
+.tth{font-family:var(--disp);font-size:20px;letter-spacing:.08em;margin-bottom:6px;}
+.ttr{display:flex;justify-content:space-between;gap:20px;}
+.ttl{color:var(--dim);}.ttv{color:var(--white);font-weight:500;}
 
 /* LEGEND */
-#legend {
-  position:fixed; bottom:18px; left:18px; z-index:100;
-  font-family:var(--mono); font-size:9px; color:var(--dim);
-  letter-spacing:0.06em; line-height:2; pointer-events:none;
+#leg{
+  position:fixed;bottom:62px;left:18px;z-index:100;
+  font-size:9px;color:var(--dim);letter-spacing:.06em;line-height:2;pointer-events:none;
 }
-.leg { display:flex; align-items:center; gap:8px; }
-.leg-dot { width:8px; height:8px; border-radius:1px; flex-shrink:0; }
+.li{display:flex;align-items:center;gap:8px;}
+.ld{width:8px;height:8px;border-radius:1px;flex-shrink:0;}
 
-/* CONTROLS */
-#hint {
-  position:fixed; bottom:18px; right:18px; z-index:100;
-  font-family:var(--mono); font-size:9px; color:var(--dim);
-  letter-spacing:0.06em; line-height:2; text-align:right; pointer-events:none;
+/* HINT */
+#hint{
+  position:fixed;bottom:62px;right:18px;z-index:100;
+  font-size:9px;color:var(--dim);letter-spacing:.06em;line-height:2;text-align:right;pointer-events:none;
 }
 
 /* LOADING */
-#loading {
-  position:fixed; inset:0; background:var(--bg);
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:14px; z-index:999; font-family:var(--mono);
-}
-.ld-title { font-family:var(--display); font-size:36px; letter-spacing:0.2em; color:var(--white); }
-.ld-bar   { width:220px; height:1px; background:rgba(255,255,255,0.06); position:relative; overflow:hidden; }
-.ld-bar::after {
-  content:''; position:absolute; inset-y:0; left:-40%; width:40%;
-  background:var(--signal); animation:ldslide 1s ease-in-out infinite;
-}
-@keyframes ldslide { to { left:140%; } }
-.ld-sub { font-size:11px; color:var(--dim); letter-spacing:0.1em; }
-
-#error-screen {
-  position:fixed; inset:0; background:var(--bg);
-  display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px;
-  font-family:var(--mono); z-index:999;
-}
-.err-title { font-family:var(--display); font-size:30px; color:#ff3a5e; }
-.err-body  { font-size:12px; color:var(--dim); max-width:440px; text-align:center; line-height:1.8; }
+#load{position:fixed;inset:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:999;}
+.ldt{font-family:var(--disp);font-size:36px;letter-spacing:.2em;color:var(--white);}
+.ldb{width:220px;height:1px;background:rgba(255,255,255,.06);position:relative;overflow:hidden;}
+.ldb::after{content:'';position:absolute;inset-y:0;left:-40%;width:40%;background:var(--signal);animation:ls 1s ease-in-out infinite;}
+@keyframes ls{to{left:140%;}}
+.lds{font-size:11px;color:var(--dim);letter-spacing:.1em;}
+#errsc{position:fixed;inset:0;background:var(--bg);display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:999;}
+.errt{font-family:var(--disp);font-size:30px;color:#ff3a5e;}
+.errb{font-size:12px;color:var(--dim);max-width:440px;text-align:center;line-height:1.8;}
 </style>
 </head>
 <body>
 
-<div id="loading">
-  <div class="ld-title">OPTIONS CITY</div>
-  <div class="ld-bar"></div>
-  <div class="ld-sub" id="ld-status">READING DATA.JSON...</div>
+<div id="load">
+  <div class="ldt">OPTIONS CITY</div>
+  <div class="ldb"></div>
+  <div class="lds" id="ldst">READING DATA.JSON...</div>
 </div>
-<div id="error-screen">
-  <div class="err-title">NO DATA</div>
-  <div class="err-body" id="err-body">Place data.json in the same folder.<br>python3 -m http.server</div>
+<div id="errsc">
+  <div class="errt">NO DATA</div>
+  <div class="errb" id="errmsg">Place data.json in the same folder.<br>python3 -m http.server</div>
 </div>
 
-<canvas id="three-canvas"></canvas>
+<canvas id="c"></canvas>
 
 <div id="topbar">
-  <span class="tb-logo">OPTIONS CITY</span>
-  <div class="tb-stat"><span class="tb-lbl">TICKER</span><span class="tb-val signal" id="tb-ticker">—</span></div>
-  <div class="tb-stat"><span class="tb-lbl">PRICE</span><span class="tb-val" id="tb-price">—</span></div>
-  <div class="tb-stat"><span class="tb-lbl">CALL VOL</span><span class="tb-val call" id="tb-callvol">—</span></div>
-  <div class="tb-stat"><span class="tb-lbl">PUT VOL</span><span class="tb-val put" id="tb-putvol">—</span></div>
-  <div class="tb-stat"><span class="tb-lbl">P/C</span><span class="tb-val" id="tb-pc">—</span></div>
-  <div class="tb-stat"><span class="tb-lbl">NET PREM</span><span class="tb-val" id="tb-prem">—</span></div>
-  <div class="tb-stat"><span class="tb-lbl">SIGNALS</span><span class="tb-val signal" id="tb-sigs">—</span></div>
-  <span id="tb-verdict" class="NEUTRAL">NEUTRAL</span>
+  <span class="tbl">OPTIONS CITY</span>
+  <div class="tbs"><span class="tbl2">TICKER</span><span class="tbv s" id="t-tick">—</span></div>
+  <div class="tbs"><span class="tbl2">PRICE</span><span class="tbv" id="t-price">—</span></div>
+  <div class="tbs"><span class="tbl2">CALL VOL</span><span class="tbv c" id="t-cv">—</span></div>
+  <div class="tbs"><span class="tbl2">PUT VOL</span><span class="tbv p" id="t-pv">—</span></div>
+  <div class="tbs"><span class="tbl2">P/C</span><span class="tbv" id="t-pc">—</span></div>
+  <div class="tbs"><span class="tbl2">NET PREM</span><span class="tbv" id="t-np">—</span></div>
+  <div class="tbs"><span class="tbl2">SIGNALS</span><span class="tbv s" id="t-sg">—</span></div>
+  <span id="verd" class="NEUTRAL">NEUTRAL</span>
 </div>
 
-<div id="tooltip">
-  <div class="tt-head" id="tt-head">—</div>
-  <div class="tt-row"><span class="tt-lbl">DELTA BUCKET</span><span class="tt-val" id="tt-delta">—</span></div>
-  <div class="tt-row"><span class="tt-lbl">STRIKES</span><span class="tt-val" id="tt-strikes">—</span></div>
-  <div class="tt-row"><span class="tt-lbl">PREMIUM</span><span class="tt-val" id="tt-prem">—</span></div>
-  <div class="tt-row"><span class="tt-lbl">VOLUME</span><span class="tt-val" id="tt-vol">—</span></div>
-  <div class="tt-row"><span class="tt-lbl">SIZE</span><span class="tt-val" id="tt-size">—</span></div>
-  <div class="tt-row"><span class="tt-lbl">AGGRESSION</span><span class="tt-val" id="tt-aggr">—</span></div>
-  <div class="tt-row"><span class="tt-lbl">AVG IV</span><span class="tt-val" id="tt-iv">—</span></div>
-  <div class="tt-row"><span class="tt-lbl">TAGS</span><span class="tt-val" id="tt-tags">—</span></div>
+<div id="tip">
+  <div class="tth" id="tip-h">—</div>
+  <div class="ttr"><span class="ttl">DELTA BUCKET</span><span class="ttv" id="tip-d">—</span></div>
+  <div class="ttr"><span class="ttl">STRIKES</span><span class="ttv" id="tip-s">—</span></div>
+  <div class="ttr"><span class="ttl">PREMIUM</span><span class="ttv" id="tip-p">—</span></div>
+  <div class="ttr"><span class="ttl">VOLUME</span><span class="ttv" id="tip-v">—</span></div>
+  <div class="ttr"><span class="ttl">AGGRESSION</span><span class="ttv" id="tip-a">—</span></div>
+  <div class="ttr"><span class="ttl">AVG IV</span><span class="ttv" id="tip-i">—</span></div>
+  <div class="ttr"><span class="ttl">TAGS</span><span class="ttv" id="tip-t">—</span></div>
 </div>
 
-<div id="legend">
-  <div class="leg"><div class="leg-dot" style="background:#ff7040"></div>CALLS — north</div>
-  <div class="leg"><div class="leg-dot" style="background:#4090ff"></div>PUTS — south</div>
-  <div class="leg"><div class="leg-dot" style="background:#ffe040"></div>2× SIGNAL</div>
-  <div class="leg" style="margin-top:4px">HEIGHT = PREMIUM &nbsp;·&nbsp; WIDTH = VOLUME</div>
-  <div class="leg">COLUMNS = DELTA BUCKETS (left→right: 0.10→1.0)</div>
+<div id="leg">
+  <div class="li"><div class="ld" style="background:#ff7040"></div>CALLS — north</div>
+  <div class="li"><div class="ld" style="background:#4090ff"></div>PUTS — south</div>
+  <div class="li"><div class="ld" style="background:#ffe040"></div>2× SIGNAL</div>
+  <div class="li" style="margin-top:2px">HEIGHT = PREMIUM &nbsp;·&nbsp; WIDTH = VOLUME</div>
 </div>
 
 <div id="hint">
   DRAG — orbit<br>
   SCROLL — zoom<br>
-  HOVER — inspect
+  SPACE — play/pause<br>
+  ← → — step minute
+</div>
+
+<div id="pbar">
+  <button id="brst" title="Restart">↺</button>
+  <button id="bplay" title="Play/Pause">▶</button>
+  <div style="display:flex;flex-direction:column;gap:2px;flex-shrink:0">
+    <div style="font-size:8px;color:var(--dim);letter-spacing:.1em">SPEED</div>
+    <div style="display:flex;gap:4px">
+      <button class="spd" data-s="0.5">0.5×</button>
+      <button class="spd on" data-s="1">1×</button>
+      <button class="spd" data-s="2">2×</button>
+      <button class="spd" data-s="5">5×</button>
+    </div>
+  </div>
+  <div id="tlw">
+    <div id="tltr"></div>
+    <div id="tlfi"></div>
+    <div id="tlth"></div>
+    <div id="tlti"></div>
+  </div>
+  <div id="pbi">
+    <div id="pb-ml">— / —</div>
+    <div id="pb-tc">— trades</div>
+  </div>
+  <div id="pbt">—:—</div>
 </div>
 
 <script type="importmap">
@@ -162,69 +193,136 @@ html, body { width:100%; height:100%; background:var(--bg); overflow:hidden; }
   }
 }
 </script>
-
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-/* ═══════════════════════════════════════
-   DELTA GRID DEFINITION
-   3 rows × 4 cols = 12 buckets per side
-═══════════════════════════════════════ */
-const DELTA_GRID = [
-  // row 0 — far OTM
-  [ 0.10, 0.20, 0.30, 0.40 ],
-  // row 1 — near ATM
-  [ 0.50, 0.60, 0.70, 0.80 ],
-  // row 2 — deep ITM
-  [ 0.90, 0.95, 0.96, 1.00 ],
+/* ════════════════════════════════════════
+   PLAYBACK ENGINE
+════════════════════════════════════════ */
+class Engine {
+  constructor(raw) {
+    this.all = [...raw].sort((a, b) => new Date(a.executed_at) - new Date(b.executed_at));
+    this._buildIdx();
+    this.playing = false;
+    this.speed = 1;
+    this.currentMin = 0;
+    this._last = null;
+    this._frac = 0;
+    this.onTick = null;
+  }
+
+  _buildIdx() {
+    const m = {};
+    for (const t of this.all) {
+      const d = new Date(t.executed_at);
+      const k = d.getUTCHours() * 60 + d.getUTCMinutes();
+      if (!m[k]) m[k] = [];
+      m[k].push(t);
+    }
+    this.mins = Object.keys(m).map(Number).sort((a, b) => a - b);
+    this.mmap = m;
+    this.total = this.mins.length;
+  }
+
+  upTo(i) {
+    const r = [];
+    for (let j = 0; j <= Math.min(i, this.mins.length - 1); j++) {
+      r.push(...(this.mmap[this.mins[j]] || []));
+    }
+    return r;
+  }
+
+  lbl(i) {
+    const k = this.mins[Math.min(i, this.mins.length - 1)];
+    if (k == null) return '—:—';
+    return `${Math.floor(k / 60)}:${String(k % 60).padStart(2, '0')}`;
+  }
+
+  play()    { this.playing = true; this._last = performance.now(); }
+  pause()   { this.playing = false; }
+  restart() { this.currentMin = 0; this._frac = 0; if (this.onTick) this.onTick(0); }
+
+  seek(f) {
+    this.currentMin = Math.round(f * (this.total - 1));
+    this._frac = this.currentMin;
+    if (this.onTick) this.onTick(this.currentMin);
+  }
+
+  tick(now) {
+    if (!this.playing) { this._last = now; return; }
+    const dt = (now - (this._last || now)) / 1000;
+    this._last = now;
+    this._frac += dt * this.speed;
+    const nm = Math.floor(this._frac);
+    if (nm !== this.currentMin || nm >= this.total) {
+      this.currentMin = Math.min(nm, this.total - 1);
+      if (this.onTick) this.onTick(this.currentMin);
+      if (this.currentMin >= this.total - 1) {
+        this.playing = false;
+        this._frac = this.total - 1;
+      }
+    }
+  }
+
+  get prog() { return this.total > 1 ? Math.min(this._frac / (this.total - 1), 1) : 0; }
+}
+
+/* ════════════════════════════════════════
+   DELTA GRID CONSTANTS
+════════════════════════════════════════ */
+const DG = [
+  [0.10, 0.20, 0.30, 0.40],
+  [0.50, 0.60, 0.70, 0.80],
+  [0.90, 0.95, 0.96, 1.00],
 ];
-const ROWS = 3;
-const COLS = 4;
+const ROWS = 3, COLS = 4;
 
-// Delta bucket boundaries — midpoints between each label
-const DELTA_BOUNDS = [
-  [0.00, 0.15],   // 0.10
-  [0.15, 0.25],   // 0.20
-  [0.25, 0.35],   // 0.30
-  [0.35, 0.45],   // 0.40
-  [0.45, 0.55],   // 0.50
-  [0.55, 0.65],   // 0.60
-  [0.65, 0.75],   // 0.70
-  [0.75, 0.85],   // 0.80
-  [0.85, 0.925],  // 0.90
-  [0.925, 0.955], // 0.95
-  [0.955, 0.98],  // 0.96
-  [0.98, 1.01],   // 1.00
+// Bucket boundaries — which abs(delta) maps to which column
+const DB = [
+  [0.00, 0.15], [0.15, 0.25], [0.25, 0.35], [0.35, 0.45],
+  [0.45, 0.55], [0.55, 0.65], [0.65, 0.75], [0.75, 0.85],
+  [0.85, 0.925],[0.925,0.955],[0.955,0.98], [0.98, 1.01],
 ];
 
-// flat index (row * COLS + col) → delta label
-function bucketIndex(row, col) { return row * COLS + col; }
+function deltaBucket(absDelta) {
+  for (let i = 0; i < DB.length; i++) {
+    if (absDelta >= DB[i][0] && absDelta < DB[i][1]) return i;
+  }
+  return 11; // overflow → deepest bucket
+}
 
-/* ═══════════════════════════════════════
-   LAYOUT CONSTANTS
-═══════════════════════════════════════ */
-const CELL_W    = 3.2;   // width per cell (X)
-const CELL_D    = 3.2;   // depth per cell (Z)
-const GAP_X     = 0.35;
-const GAP_Z     = 0.35;
-const SIDE_GAP  = 2.2;   // gap between call grid and put grid (the price boulevard)
-const MAX_H     = 14.0;
-const BASE_H    = 0.15;
-const BLDG_PAD  = 0.55;  // building is this fraction of cell
+/* ════════════════════════════════════════
+   LAYOUT
+════════════════════════════════════════ */
+const CW = 3.0;   // cell width
+const CD = 3.0;   // cell depth
+const GX = 0.32;  // gap x
+const GZ = 0.32;  // gap z
+const SG = 2.2;   // side gap (boulevard width)
+const MH = 13.0;  // max building height
+const BH = 0.12;  // base slab height
 
-/* ═══════════════════════════════════════
-   PROCESS DATA → 12 call buckets + 12 put buckets
-═══════════════════════════════════════ */
-function processData(rawTrades) {
-  const ticker     = rawTrades[0]?.underlying_symbol || '—';
-  const underlying = parseFloat(rawTrades[0]?.underlying_price) || 0;
+function cellPos(side, row, col) {
+  const x = (col - (COLS - 1) / 2) * (CW + GX);
+  const rowOffset = (ROWS - 1 - row) * (CD + GZ) + SG / 2;
+  const z = side === 'call' ? -rowOffset : rowOffset;
+  return { x, z };
+}
 
-  // Initialize 12 buckets per side
+/* ════════════════════════════════════════
+   DATA PROCESSING
+════════════════════════════════════════ */
+function processSlice(raw) {
+  if (!raw || !raw.length) return null;
+
+  const ticker = raw[0]?.underlying_symbol || '—';
+  const under  = parseFloat(raw[0]?.underlying_price) || 0;
+
   function emptyBuckets() {
     return Array.from({ length: 12 }, (_, i) => ({
       bucketIdx:    i,
-      deltaLabel:   DELTA_GRID[Math.floor(i / COLS)][i % COLS],
+      deltaLabel:   DG[Math.floor(i / COLS)][i % COLS],
       totalPremium: 0,
       totalVolume:  0,
       totalSize:    0,
@@ -234,402 +332,461 @@ function processData(rawTrades) {
       ivCount:      0,
       strikes:      new Set(),
       tags:         [],
-      trades:       [],
     }));
   }
 
-  const callBuckets = emptyBuckets();
-  const putBuckets  = emptyBuckets();
+  const cb = emptyBuckets();
+  const pb = emptyBuckets();
 
-  for (const t of rawTrades) {
-    const isCall  = t.option_type === 'call';
+  for (const t of raw) {
+    if (t.canceled) continue;
+    const isCall   = t.option_type === 'call';
     const absDelta = Math.abs(parseFloat(t.delta) || 0);
-    const buckets  = isCall ? callBuckets : putBuckets;
+    const bk       = isCall ? cb : pb;
+    const idx      = deltaBucket(absDelta);
+    const b        = bk[idx];
 
-    // Find which bucket this delta falls into
-    let idx = -1;
-    for (let i = 0; i < DELTA_BOUNDS.length; i++) {
-      if (absDelta >= DELTA_BOUNDS[i][0] && absDelta < DELTA_BOUNDS[i][1]) {
-        idx = i; break;
-      }
-    }
-    if (idx === -1) idx = 11; // overflow → deepest ITM bucket
-
-    const b = buckets[idx];
-    b.totalPremium += parseFloat(t.premium) || 0;
-    b.totalVolume  += parseInt(t.volume)    || 0;
-    b.totalSize    += parseInt(t.size)      || 0;
-    b.askVol       += parseInt(t.ask_vol)   || 0;
-    b.bidVol       += parseInt(t.bid_vol)   || 0;
+    b.totalPremium += parseFloat(t.premium)           || 0;
+    b.totalVolume  += parseInt(t.volume)              || 0;
+    b.totalSize    += parseInt(t.size)                || 0;
+    b.askVol       += parseInt(t.ask_vol)             || 0;
+    b.bidVol       += parseInt(t.bid_vol)             || 0;
     const iv = parseFloat(t.implied_volatility);
     if (!isNaN(iv)) { b.ivSum += iv; b.ivCount++; }
     b.strikes.add(t.strike);
     b.tags = [...new Set([...b.tags, ...(t.tags || [])])];
-    b.trades.push(t);
   }
 
-  // Post-process: aggression, signal flag
-  const allBuckets = [...callBuckets, ...putBuckets];
-  const avgVol = allBuckets.reduce((s, b) => s + b.totalVolume, 0) / allBuckets.length || 1;
+  const all = [...cb, ...pb];
+  const avgVol = all.reduce((s, b) => s + b.totalVolume, 0) / all.length || 1;
 
-  for (const b of allBuckets) {
+  for (const b of all) {
     b.aggression = b.askVol / (b.askVol + b.bidVol + 0.001);
     b.avgIV      = b.ivCount > 0 ? b.ivSum / b.ivCount : 0;
     b.isSignal   = b.aggression > 0.6 && b.totalVolume > avgVol * 1.8 && b.totalPremium > 0;
   }
 
-  // Ticker stats
-  const callVol  = callBuckets.reduce((s, b) => s + b.totalVolume, 0);
-  const putVol   = putBuckets.reduce ((s, b) => s + b.totalVolume, 0);
-  const callPrem = callBuckets.reduce((s, b) => s + b.totalPremium, 0);
-  const putPrem  = putBuckets.reduce ((s, b) => s + b.totalPremium, 0);
-  const netPrem  = callPrem - putPrem;
-  const pcRatio  = callVol > 0 ? putVol / callVol : 0;
-  const signals  = allBuckets.filter(b => b.isSignal).length;
+  const cv = cb.reduce((s, b) => s + b.totalVolume,  0);
+  const pv = pb.reduce((s, b) => s + b.totalVolume,  0);
+  const cp = cb.reduce((s, b) => s + b.totalPremium, 0);
+  const pp = pb.reduce((s, b) => s + b.totalPremium, 0);
+  const np = cp - pp;
+  const pc = cv > 0 ? pv / cv : 0;
+  const sigs = all.filter(b => b.isSignal).length;
 
-  const askBiasAll = allBuckets.reduce((s, b) => s + b.aggression, 0) / allBuckets.length;
-  let verdict = 'NEUTRAL';
-  if (askBiasAll > 0.55 && netPrem > 0) verdict = 'LONG';
-  else if (askBiasAll < 0.45 || netPrem < 0) verdict = 'SHORT';
+  const ab = all.reduce((s, b) => s + b.aggression, 0) / all.length;
+  let v = 'NEUTRAL';
+  if (ab > 0.55 && np > 0) v = 'LONG';
+  else if (ab < 0.45 || np < 0) v = 'SHORT';
 
-  return { ticker, underlying, callBuckets, putBuckets, callVol, putVol, netPrem, pcRatio, signals, verdict };
+  return { ticker, under, cb, pb, cv, pv, np, pc, sigs, v };
 }
 
-/* ═══════════════════════════════════════
-   WORLD POSITIONS
-   Calls: Z negative (north)
-   Puts:  Z positive (south)
-   Columns (delta 0.10→1.0) along X left→right
-═══════════════════════════════════════ */
-function cellPosition(side, row, col) {
-  // side: 'call' = north (negative Z), 'put' = south (positive Z)
-  const stepX = CELL_W + GAP_X;
-  const stepZ = CELL_D + GAP_Z;
-
-  // Center the 4 columns around X=0
-  const x = (col - (COLS - 1) / 2) * stepX;
-
-  // Rows: row 0 is farthest from price line, row 2 is closest
-  const rowOffset = (ROWS - 1 - row) * stepZ + SIDE_GAP / 2;
-  const z = side === 'call' ? -rowOffset : rowOffset;
-
-  return { x, z };
-}
-
-/* ═══════════════════════════════════════
-   GEOMETRY — BUILDING
-═══════════════════════════════════════ */
-function makeBuilding(prem, vol, maxPrem, maxVol, isCall, isSignal, aggression) {
-  if (prem <= 0) return null;
-
-  const height = BASE_H + (prem / maxPrem) * (MAX_H - BASE_H);
-  // Width scales with volume
-  const volFrac = Math.sqrt(vol / maxVol); // sqrt so small buildings still visible
-  const bw = CELL_W * BLDG_PAD * (0.35 + volFrac * 0.65);
-  const bd = CELL_D * BLDG_PAD * (0.35 + volFrac * 0.65);
-
-  const geo = new THREE.BoxGeometry(bw, height, bd);
-
-  const baseColor = new THREE.Color(isCall ? 0xff7040 : 0x4090ff);
-  const darkColor = new THREE.Color(isCall ? 0x3a1008 : 0x081830);
-
-  // Lerp toward dark based on passivity
-  const c = baseColor.clone().lerp(darkColor, 1 - aggression);
-  if (isSignal) c.lerp(new THREE.Color(0xffe040), 0.3);
-
-  const mat = new THREE.MeshStandardMaterial({
-    color: c,
-    roughness: 0.55,
-    metalness: 0.3,
-    emissive: isSignal
-      ? new THREE.Color(0xffe040).multiplyScalar(0.08)
-      : new THREE.Color(isCall ? 0xff7040 : 0x4090ff).multiplyScalar(aggression * 0.04),
-  });
-
-  return { geo, mat, height, bw, bd };
-}
-
-/* ═══════════════════════════════════════
-   CANVAS LABEL TEXTURE
-═══════════════════════════════════════ */
-function makeLabel(text, subtext, isCall, isSignal) {
-  const W = 256, H = 96;
+/* ════════════════════════════════════════
+   CANVAS LABEL HELPER
+════════════════════════════════════════ */
+function makeSprite(line1, line2, color) {
+  const W = 256, H = 80;
   const cvs = document.createElement('canvas');
   cvs.width = W; cvs.height = H;
   const ctx = cvs.getContext('2d');
   ctx.clearRect(0, 0, W, H);
-
-  ctx.fillStyle = isSignal ? '#ffe040' : (isCall ? '#ff7040' : '#4090ff');
-  ctx.font = 'bold 34px "Bebas Neue", sans-serif';
+  ctx.fillStyle = color;
+  ctx.font = 'bold 30px "Bebas Neue", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(text, W / 2, 38);
-
-  ctx.fillStyle = 'rgba(200,220,232,0.5)';
-  ctx.font = '13px "IBM Plex Mono", monospace';
-  ctx.fillText(subtext, W / 2, 60);
-
+  ctx.fillText(line1, W / 2, 34);
+  if (line2) {
+    ctx.fillStyle = 'rgba(200,220,232,0.5)';
+    ctx.font = '12px "IBM Plex Mono", monospace';
+    ctx.fillText(line2, W / 2, 54);
+  }
   const tex = new THREE.CanvasTexture(cvs);
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
   const spr = new THREE.Sprite(mat);
-  spr.scale.set(3.0, 1.1, 1.0);
+  spr.scale.set(2.8, 1.0, 1.0);
   return spr;
 }
 
-/* ═══════════════════════════════════════
-   BUILD FULL SCENE
-═══════════════════════════════════════ */
-function buildScene(scene, data) {
-  const { callBuckets, putBuckets } = data;
-  const allBuckets = [...callBuckets, ...putBuckets];
+/* ════════════════════════════════════════
+   CITY — pre-builds all 24 slots, animates heights
+════════════════════════════════════════ */
+class City {
+  constructor(scene) {
+    this.scene   = scene;
+    this.slots   = {};
+    this.meshes  = []; // raycasting targets
+    this.maxP    = 1;
+    this.maxV    = 1;
+    this._buildSlots();
+  }
 
-  const maxPrem = Math.max(...allBuckets.map(b => b.totalPremium), 1);
-  const maxVol  = Math.max(...allBuckets.map(b => b.totalVolume),  1);
+  _buildSlots() {
+    for (const side of ['call', 'put']) {
+      const isC = side === 'call';
 
-  const buildingMeshes = [];
-  const sceneGroup     = new THREE.Group();
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const idx = row * COLS + col;
+          const key = `${side}_${idx}`;
+          const pos = cellPos(side, row, col);
 
-  function addBuildings(buckets, side) {
-    const isCall = side === 'call';
+          // ── FLOOR PLATE
+          const floorGeo = new THREE.BoxGeometry(CW, 0.06, CD);
+          const floorMat = new THREE.MeshStandardMaterial({
+            color: isC ? 0x120800 : 0x020c18,
+            roughness: 0.9,
+          });
+          const floor = new THREE.Mesh(floorGeo, floorMat);
+          floor.position.set(pos.x, 0.03, pos.z);
+          floor.receiveShadow = true;
+          this.scene.add(floor);
 
-    for (let row = 0; row < ROWS; row++) {
-      for (let col = 0; col < COLS; col++) {
-        const idx = bucketIndex(row, col);
-        const b   = buckets[idx];
-        const pos = cellPosition(side, row, col);
+          // ── CELL EDGES (correct way — no Object.assign on mesh)
+          const edgesGeo = new THREE.EdgesGeometry(floorGeo);
+          const edgesMat = new THREE.LineBasicMaterial({
+            color: isC ? 0x3a1808 : 0x081828,
+            transparent: true,
+            opacity: 0.5,
+          });
+          const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+          edges.position.set(pos.x, 0.03, pos.z); // set position directly
+          this.scene.add(edges);
 
-        // ── CELL FLOOR PLATE (always present)
-        const floorGeo = new THREE.BoxGeometry(CELL_W, 0.06, CELL_D);
-        const floorMat = new THREE.MeshStandardMaterial({
-          color: isCall ? 0x120800 : 0x020c18,
-          roughness: 0.9,
-        });
-        const floor = new THREE.Mesh(floorGeo, floorMat);
-        floor.position.set(pos.x, 0.03, pos.z);
-        floor.receiveShadow = true;
-        sceneGroup.add(floor);
+          // ── BUILDING BODY
+          const bodyGeo = new THREE.BoxGeometry(CW * 0.7, 1, CD * 0.7);
+          const bodyMat = new THREE.MeshStandardMaterial({
+            color:     isC ? 0x3a1008 : 0x081830,
+            roughness: 0.55,
+            metalness: 0.3,
+            transparent: true,
+            opacity: 0,
+          });
+          const body = new THREE.Mesh(bodyGeo, bodyMat);
+          body.castShadow    = true;
+          body.receiveShadow = true;
+          body.position.set(pos.x, 0, pos.z);
+          body.scale.y = 0.001;
+          this.scene.add(body);
+          this.meshes.push(body);
 
-        // ── CELL EDGE OUTLINE
-        const edgesGeo = new THREE.EdgesGeometry(floorGeo);
-        const edgesMat = new THREE.LineBasicMaterial({
-          color: isCall ? 0x3a1808 : 0x081828,
-          transparent: true, opacity: 0.6,
-        });
-        const edges = new THREE.LineSegments(edgesGeo, edgesMat);
-        edges.position.copy(floor.position);
-        sceneGroup.add(edges);
+          // ── CAP
+          const capGeo = new THREE.BoxGeometry(CW * 0.7, 0.05, CD * 0.7);
+          const capMat = new THREE.MeshStandardMaterial({
+            color:     isC ? 0xff9060 : 0x60a0ff,
+            roughness: 0.15,
+            metalness: 0.6,
+            transparent: true,
+            opacity: 0,
+          });
+          const cap = new THREE.Mesh(capGeo, capMat);
+          cap.position.set(pos.x, 0, pos.z);
+          this.scene.add(cap);
 
-        if (b.totalPremium <= 0) continue;
-
-        // ── BUILDING
-        const bld = makeBuilding(
-          b.totalPremium, b.totalVolume,
-          maxPrem, maxVol,
-          isCall, b.isSignal, b.aggression
-        );
-        if (!bld) continue;
-
-        const mesh = new THREE.Mesh(bld.geo, bld.mat);
-        mesh.position.set(pos.x, BASE_H + bld.height / 2, pos.z);
-        mesh.castShadow    = true;
-        mesh.receiveShadow = true;
-        mesh.userData      = { ...b, side, row, col };
-        buildingMeshes.push(mesh);
-        sceneGroup.add(mesh);
-
-        // ── TOP CAP
-        const capGeo = new THREE.BoxGeometry(bld.bw, 0.05, bld.bd);
-        const capCol = b.isSignal
-          ? new THREE.Color(0xffe040)
-          : new THREE.Color(isCall ? 0xff9060 : 0x60a0ff)
-              .lerp(new THREE.Color(0xffffff), 0.2);
-        const capMat = new THREE.MeshStandardMaterial({
-          color: capCol,
-          roughness: 0.15,
-          metalness: 0.6,
-          emissive: b.isSignal ? new THREE.Color(0xffe040).multiplyScalar(0.2) : new THREE.Color(0),
-        });
-        const cap = new THREE.Mesh(capGeo, capMat);
-        cap.position.set(pos.x, BASE_H + bld.height + 0.025, pos.z);
-        sceneGroup.add(cap);
-
-        // ── SIGNAL BEAM
-        if (b.isSignal) {
-          const beamH  = 8.0;
-          const beamGeo = new THREE.CylinderGeometry(0.04, 0.18, beamH, 6);
+          // ── SIGNAL BEAM
+          const beamGeo = new THREE.CylinderGeometry(0.04, 0.2, 8, 6);
           const beamMat = new THREE.MeshBasicMaterial({
-            color: 0xffe040, transparent: true, opacity: 0.18,
+            color: 0xffe040,
+            transparent: true,
+            opacity: 0,
           });
           const beam = new THREE.Mesh(beamGeo, beamMat);
-          beam.position.set(pos.x, BASE_H + bld.height + beamH / 2, pos.z);
           beam.userData._beam = true;
-          sceneGroup.add(beam);
+          beam.position.set(pos.x, 999, pos.z); // park off screen
+          this.scene.add(beam);
 
-          // Ring on floor
-          const ringGeo = new THREE.RingGeometry(
-            Math.max(bld.bw, bld.bd) * 0.6,
-            Math.max(bld.bw, bld.bd) * 0.7,
-            6
-          );
+          // ── SIGNAL RING
+          const ringGeo = new THREE.RingGeometry(CW * 0.42, CW * 0.50, 6);
           const ringMat = new THREE.MeshBasicMaterial({
-            color: 0xffe040, transparent: true, opacity: 0.5, side: THREE.DoubleSide,
+            color: 0xffe040,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide,
           });
           const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.userData._ring = true;
           ring.rotation.x = -Math.PI / 2;
           ring.position.set(pos.x, 0.08, pos.z);
-          ring.userData._ring = true;
-          sceneGroup.add(ring);
+          this.scene.add(ring);
+
+          // ── LABEL SPRITE
+          const label = makeSprite(`Δ${DG[row][col].toFixed(2)}`, '', isC ? '#ff7040' : '#4090ff');
+          label.position.set(pos.x, 0.3, pos.z);
+          label.material.opacity = 0;
+          this.scene.add(label);
+
+          this.slots[key] = {
+            body, cap, beam, ring, label,
+            targetH: 0,  curH: 0,
+            targetW: CW * 0.7, curW: CW * 0.7,
+            isSig: false, isC, pos, row, col,
+            bd: null,
+            _lsig: null, _lsub: null, // label dirty tracking
+          };
         }
-
-        // ── LABEL (delta + strikes)
-        const strikes = [...b.strikes].sort((a, b) => a - b);
-        const strikesText = strikes.length > 2
-          ? `$${strikes[0]}–$${strikes[strikes.length-1]}`
-          : strikes.map(s => `$${s}`).join(' ');
-
-        const label = makeLabel(
-          `Δ${b.deltaLabel.toFixed(2)}`,
-          strikesText,
-          isCall, b.isSignal
-        );
-        label.position.set(pos.x, BASE_H + bld.height + 1.5, pos.z);
-        sceneGroup.add(label);
       }
     }
   }
 
-  addBuildings(callBuckets, 'call');
-  addBuildings(putBuckets,  'put');
+  // Feed new processed data — sets target heights
+  update(data) {
+    if (!data) return;
 
-  // ── GROUND PLANE
-  const gndGeo = new THREE.PlaneGeometry(200, 200);
-  const gndMat = new THREE.MeshStandardMaterial({ color: 0x020406, roughness: 1.0 });
-  const gnd = new THREE.Mesh(gndGeo, gndMat);
+    const allB = [...data.cb, ...data.pb];
+    this.maxP = Math.max(...allB.map(b => b.totalPremium), 1);
+    this.maxV = Math.max(...allB.map(b => b.totalVolume),  1);
+
+    for (const side of ['call', 'put']) {
+      const bks = side === 'call' ? data.cb : data.pb;
+
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const idx = row * COLS + col;
+          const key = `${side}_${idx}`;
+          const sl  = this.slots[key];
+          const b   = bks[idx];
+
+          sl.bd  = { ...b, side };
+          sl.body.userData = { ...b, side, row, col };
+
+          if (b.totalPremium <= 0) {
+            sl.targetH = 0;
+            sl.targetW = CW * 0.4;
+            sl.isSig   = false;
+          } else {
+            sl.targetH = BH + (b.totalPremium / this.maxP) * (MH - BH);
+            const vf   = Math.sqrt(b.totalVolume / this.maxV);
+            sl.targetW = CW * (0.3 + vf * 0.65);
+            sl.isSig   = b.isSignal;
+          }
+        }
+      }
+    }
+  }
+
+  // Called every frame — lerp toward targets
+  animate(t) {
+    const LERP = 0.07;
+
+    for (const [, sl] of Object.entries(this.slots)) {
+      sl.curH += (sl.targetH - sl.curH) * LERP;
+      sl.curW += (sl.targetW - sl.curW) * LERP;
+
+      const h   = Math.max(sl.curH, 0.001);
+      const w   = sl.curW;
+      const isC = sl.isC;
+      const pos = sl.pos;
+      const scaleX = w / (CW * 0.7);
+
+      // Body transform
+      sl.body.scale.set(scaleX, h, scaleX);
+      sl.body.position.set(pos.x, BH + h / 2, pos.z);
+      sl.body.material.opacity = sl.curH < 0.05 ? sl.curH / 0.05 : 1;
+
+      // Body color — updated from bucket data
+      if (sl.bd) {
+        const b = sl.bd;
+        const base = new THREE.Color(isC ? 0xff7040 : 0x4090ff);
+        const dark = new THREE.Color(isC ? 0x3a1008 : 0x081830);
+        const col  = base.lerp(dark, 1 - b.aggression);
+        if (b.isSignal) col.lerp(new THREE.Color(0xffe040), 0.3);
+        sl.body.material.color.copy(col);
+        const emBase = new THREE.Color(isC ? 0xff7040 : 0x4090ff);
+        sl.body.material.emissive.copy(
+          b.isSignal
+            ? new THREE.Color(0xffe040).multiplyScalar(0.07)
+            : emBase.multiplyScalar(b.aggression * 0.04)
+        );
+      }
+
+      // Cap
+      sl.cap.position.set(pos.x, BH + h + 0.025, pos.z);
+      sl.cap.scale.set(scaleX, 1, scaleX);
+      sl.cap.material.opacity = sl.curH < 0.05 ? sl.curH / 0.05 : 1;
+      if (sl.isSig) {
+        sl.cap.material.color.setHex(0xffe040);
+        sl.cap.material.emissive.set(new THREE.Color(0xffe040).multiplyScalar(0.2));
+      } else {
+        sl.cap.material.color.setHex(isC ? 0xff9060 : 0x60a0ff);
+        sl.cap.material.emissive.setScalar(0);
+      }
+
+      // Beam — park at y=999 when not active
+      if (sl.isSig && h > 0.5) {
+        sl.beam.position.set(pos.x, BH + h + 4, pos.z);
+        sl.beam.material.opacity = 0.08 + Math.abs(Math.sin(t * 2.5 + pos.z)) * 0.16;
+      } else {
+        sl.beam.position.set(pos.x, 999, pos.z);
+        sl.beam.material.opacity = 0;
+      }
+
+      // Ring
+      if (sl.isSig) {
+        sl.ring.material.opacity = 0.25 + Math.sin(t * 3 + pos.x * 0.5) * 0.2;
+        const rs = 1 + Math.sin(t * 2) * 0.08;
+        sl.ring.scale.set(rs, rs, rs);
+      } else {
+        sl.ring.material.opacity = 0;
+      }
+
+      // Label — rebuild texture only when content changes
+      if (sl.bd) {
+        const strikes = [...sl.bd.strikes].sort((a, b) => a - b);
+        const sub = strikes.length > 2
+          ? `$${strikes[0]}–$${strikes[strikes.length - 1]}`
+          : strikes.map(s => `$${s}`).join(' ');
+        if (sl._lsig !== sl.isSig || sl._lsub !== sub) {
+          sl._lsig = sl.isSig;
+          sl._lsub = sub;
+          const color = sl.isSig ? '#ffe040' : (isC ? '#ff7040' : '#4090ff');
+          const newSpr = makeSprite(`Δ${DG[sl.row][sl.col].toFixed(2)}`, sub, color);
+          sl.label.material.map = newSpr.material.map;
+          sl.label.material.needsUpdate = true;
+        }
+      }
+      sl.label.position.set(pos.x, BH + h + 1.4, pos.z);
+      sl.label.material.opacity = sl.curH < 0.3 ? sl.curH / 0.3 : 1;
+    }
+  }
+}
+
+/* ════════════════════════════════════════
+   STATIC SCENE ELEMENTS
+════════════════════════════════════════ */
+function buildStatic(scene, ticker, under) {
+  // Ground
+  const gnd = new THREE.Mesh(
+    new THREE.PlaneGeometry(300, 300),
+    new THREE.MeshStandardMaterial({ color: 0x020406, roughness: 1.0 })
+  );
   gnd.rotation.x = -Math.PI / 2;
   gnd.receiveShadow = true;
-  sceneGroup.add(gnd);
+  scene.add(gnd);
 
-  // ── PRICE BOULEVARD (yellow line at Z=0 between call and put sides)
-  const linePts = [];
-  const halfW = ((COLS - 1) * (CELL_W + GAP_X)) / 2 + CELL_W;
-  for (let i = 0; i <= 60; i++) {
-    linePts.push(new THREE.Vector3(-halfW + i * (halfW * 2 / 60), 0.08, 0));
+  // Price boulevard line
+  const hw = ((COLS - 1) * (CW + GX) / 2) + CW;
+  const pts = [];
+  for (let i = 0; i <= 80; i++) {
+    pts.push(new THREE.Vector3(-hw - 1 + (i / 80) * (hw * 2 + 2), 0.07, 0));
   }
-  const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
-  const lineMat = new THREE.LineBasicMaterial({ color: 0xffe040, opacity: 0.35, transparent: true });
-  sceneGroup.add(new THREE.Line(lineGeo, lineMat));
-
-  // Price label on the boulevard
-  const priceLbl = makeLabel(
-    `$${data.underlying.toFixed(2)}`,
-    data.ticker,
-    true, false
+  const boulLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color: 0xffe040, opacity: 0.35, transparent: true })
   );
-  priceLbl.scale.set(4.0, 1.5, 1.0);
-  priceLbl.position.set(halfW + 2.5, 0.6, 0);
-  sceneGroup.add(priceLbl);
+  scene.add(boulLine);
 
-  // ── SIDE LABELS (CALLS / PUTS)
-  const callLbl = makeLabel('CALLS', '— north —', true, false);
-  callLbl.scale.set(4.5, 1.6, 1.0);
-  callLbl.position.set(0, 1.0, -((ROWS) * (CELL_D + GAP_Z) + SIDE_GAP / 2 + 1.0));
-  sceneGroup.add(callLbl);
+  // Price label
+  const priceSpr = makeSprite(`$${under.toFixed(2)}`, ticker, '#ffe040');
+  priceSpr.scale.set(4.0, 1.5, 1.0);
+  priceSpr.position.set(hw + 3.0, 0.8, 0);
+  scene.add(priceSpr);
 
-  const putLbl = makeLabel('PUTS', '— south —', false, false);
-  putLbl.scale.set(4.5, 1.6, 1.0);
-  putLbl.position.set(0, 1.0,  ((ROWS) * (CELL_D + GAP_Z) + SIDE_GAP / 2 + 1.0));
-  sceneGroup.add(putLbl);
+  // CALLS / PUTS labels
+  const callSpr = makeSprite('CALLS', '◀ north', '#ff7040');
+  callSpr.scale.set(5.0, 1.6, 1.0);
+  callSpr.position.set(0, 1.0, -(ROWS * (CD + GZ) + SG / 2 + 1.8));
+  scene.add(callSpr);
 
-  // ── COLUMN DELTA LABELS along X axis (top of grid)
+  const putSpr = makeSprite('PUTS', 'south ▶', '#4090ff');
+  putSpr.scale.set(5.0, 1.6, 1.0);
+  putSpr.position.set(0, 1.0, (ROWS * (CD + GZ) + SG / 2 + 1.8));
+  scene.add(putSpr);
+
+  // Column delta headers (small, along the far call edge)
   for (let col = 0; col < COLS; col++) {
-    const pos = cellPosition('call', 0, col);
-    const dLabel = DELTA_GRID[0][col].toFixed(2);
-    const lbl = makeLabel(`Δ${dLabel}`, '', true, false);
-    lbl.scale.set(1.8, 0.7, 1.0);
-    lbl.position.set(pos.x, 0.5, -((ROWS) * (CELL_D + GAP_Z) + SIDE_GAP / 2 + 0.2));
-    sceneGroup.add(lbl);
+    const W = 128, H = 44;
+    const cvs = document.createElement('canvas');
+    cvs.width = W; cvs.height = H;
+    const ctx = cvs.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(58,80,96,0.8)';
+    ctx.font = 'bold 22px "Bebas Neue", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Δ${DG[0][col].toFixed(2)}`, W / 2, 28);
+    const tex = new THREE.CanvasTexture(cvs);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const spr = new THREE.Sprite(mat);
+    spr.scale.set(1.6, 0.6, 1.0);
+    const p = cellPos('call', 0, col);
+    spr.position.set(p.x, 0.4, -(ROWS * (CD + GZ) + SG / 2 + 0.4));
+    scene.add(spr);
   }
 
-  // ── SUBTLE GRID DOTS
-  const dotPts = [];
-  for (let x = -30; x <= 30; x += 2) for (let z = -30; z <= 30; z += 2) dotPts.push(x, 0.02, z);
+  // Subtle dot grid
+  const dpts = [];
+  for (let x = -30; x <= 30; x += 2) {
+    for (let z = -30; z <= 30; z += 2) {
+      dpts.push(x, 0.02, z);
+    }
+  }
   const dotGeo = new THREE.BufferGeometry();
-  dotGeo.setAttribute('position', new THREE.Float32BufferAttribute(dotPts, 3));
-  sceneGroup.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0x0e1e2a, size: 0.06 })));
-
-  scene.add(sceneGroup);
-  return { sceneGroup, buildingMeshes };
+  dotGeo.setAttribute('position', new THREE.Float32BufferAttribute(dpts, 3));
+  scene.add(new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: 0x0e1e2a, size: 0.06 })));
 }
 
-/* ═══════════════════════════════════════
-   HUD
-═══════════════════════════════════════ */
+/* ════════════════════════════════════════
+   HUD UPDATES
+════════════════════════════════════════ */
 function updateHUD(d) {
-  document.getElementById('tb-ticker').textContent  = d.ticker;
-  document.getElementById('tb-price').textContent   = `$${d.underlying.toFixed(2)}`;
-  document.getElementById('tb-callvol').textContent = (d.callVol / 1000).toFixed(1) + 'K';
-  document.getElementById('tb-putvol').textContent  = (d.putVol  / 1000).toFixed(1) + 'K';
-  document.getElementById('tb-pc').textContent      = d.pcRatio.toFixed(2);
-  document.getElementById('tb-sigs').textContent    = d.signals;
-  const pEl = document.getElementById('tb-prem');
-  pEl.textContent = `${d.netPrem > 0 ? '+' : ''}$${(d.netPrem / 1000).toFixed(1)}K`;
-  pEl.style.color = d.netPrem > 0 ? '#00e5a0' : '#ff3a5e';
-  const vEl = document.getElementById('tb-verdict');
-  vEl.textContent = d.verdict;
-  vEl.className   = d.verdict;
+  if (!d) return;
+  document.getElementById('t-tick').textContent  = d.ticker;
+  document.getElementById('t-price').textContent = `$${d.under.toFixed(2)}`;
+  document.getElementById('t-cv').textContent    = (d.cv / 1000).toFixed(1) + 'K';
+  document.getElementById('t-pv').textContent    = (d.pv / 1000).toFixed(1) + 'K';
+  document.getElementById('t-pc').textContent    = d.pc.toFixed(2);
+  document.getElementById('t-sg').textContent    = d.sigs;
+  const pEl = document.getElementById('t-np');
+  pEl.textContent = `${d.np > 0 ? '+' : ''}$${(d.np / 1000).toFixed(1)}K`;
+  pEl.style.color = d.np > 0 ? '#00e5a0' : '#ff3a5e';
+  const vEl = document.getElementById('verd');
+  vEl.textContent = d.v;
+  vEl.className   = d.v;
 }
 
-function showTooltip(b, mx, my) {
-  const tt = document.getElementById('tooltip');
-  const isCall = b.side === 'call';
-  document.getElementById('tt-head').textContent  = `${b.side.toUpperCase()} Δ${b.deltaLabel.toFixed(2)}`;
-  document.getElementById('tt-head').style.color  = isCall ? '#ff7040' : '#4090ff';
-  document.getElementById('tt-delta').textContent = `${b.deltaLabel.toFixed(2)} ${b.isSignal ? '⚡ 2× SIGNAL' : ''}`;
-  const strikes = [...b.strikes].sort((a, b) => a - b);
-  document.getElementById('tt-strikes').textContent = strikes.map(s => `$${s}`).join(', ') || '—';
-  document.getElementById('tt-prem').textContent  = `$${(b.totalPremium / 1000).toFixed(1)}K`;
-  document.getElementById('tt-vol').textContent   = b.totalVolume.toLocaleString();
-  document.getElementById('tt-size').textContent  = b.totalSize.toLocaleString();
-  document.getElementById('tt-aggr').textContent  = `${(b.aggression * 100).toFixed(0)}% ask-side`;
-  document.getElementById('tt-iv').textContent    = `${(b.avgIV * 100).toFixed(1)}%`;
-  document.getElementById('tt-tags').textContent  = b.tags.join(', ') || '—';
-  tt.style.display = 'block';
-  tt.style.left    = (mx + 16) + 'px';
-  tt.style.top     = (my + 16) + 'px';
+function showTip(b, mx, my) {
+  const el = document.getElementById('tip');
+  const isC = b.side === 'call';
+  document.getElementById('tip-h').textContent = `${b.side.toUpperCase()} Δ${b.deltaLabel.toFixed(2)}`;
+  document.getElementById('tip-h').style.color = isC ? '#ff7040' : '#4090ff';
+  document.getElementById('tip-d').textContent = `${b.deltaLabel.toFixed(2)}${b.isSignal ? ' ⚡ 2×' : ''}`;
+  const ss = [...b.strikes].sort((a, b) => a - b);
+  document.getElementById('tip-s').textContent = ss.map(s => `$${s}`).join(', ') || '—';
+  document.getElementById('tip-p').textContent = `$${(b.totalPremium / 1000).toFixed(1)}K`;
+  document.getElementById('tip-v').textContent = b.totalVolume.toLocaleString();
+  document.getElementById('tip-a').textContent = `${(b.aggression * 100).toFixed(0)}% ask-side`;
+  document.getElementById('tip-i').textContent = `${(b.avgIV * 100).toFixed(1)}%`;
+  document.getElementById('tip-t').textContent = b.tags.join(', ') || '—';
+  el.style.display = 'block';
+  el.style.left    = (mx + 16) + 'px';
+  el.style.top     = (my + 16) + 'px';
 }
+function hideTip() { document.getElementById('tip').style.display = 'none'; }
 
-function hideTooltip() {
-  document.getElementById('tooltip').style.display = 'none';
-}
-
-/* ═══════════════════════════════════════
+/* ════════════════════════════════════════
    MAIN
-═══════════════════════════════════════ */
+════════════════════════════════════════ */
 async function main() {
-  const setStatus = s => document.getElementById('ld-status').textContent = s;
+  const setS = s => document.getElementById('ldst').textContent = s;
 
-  // Load
-  let rawTrades;
+  // Load data
+  let raw;
   try {
-    setStatus('READING DATA.JSON...');
+    setS('READING DATA.JSON...');
     const res = await fetch('./data.json');
-    if (!res.ok) throw new Error(`HTTP ${res.status} — make sure you're running a local server`);
+    if (!res.ok) throw new Error(`HTTP ${res.status} — run: python3 -m http.server`);
     const json = await res.json();
-    rawTrades = json.data || json;
-    if (!Array.isArray(rawTrades) || !rawTrades.length) throw new Error('data array is empty');
-  } catch(err) {
-    document.getElementById('loading').style.display = 'none';
-    document.getElementById('error-screen').style.display = 'flex';
-    document.getElementById('err-body').textContent = err.message;
+    raw = json.data || json;
+    if (!Array.isArray(raw) || !raw.length) throw new Error('data array is empty');
+  } catch (err) {
+    document.getElementById('load').style.display   = 'none';
+    document.getElementById('errsc').style.display  = 'flex';
+    document.getElementById('errmsg').textContent   = err.message;
     return;
   }
 
-  setStatus('PROCESSING FLOW...');
-  const data = processData(rawTrades);
-
-  setStatus('BUILDING CITY...');
+  setS('BUILDING SCENE...');
 
   // Renderer
-  const canvas   = document.getElementById('three-canvas');
+  const canvas   = document.getElementById('c');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -640,19 +797,19 @@ async function main() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x05070a);
-  scene.fog        = new THREE.FogExp2(0x05070a, 0.018);
+  scene.fog        = new THREE.FogExp2(0x05070a, 0.016);
 
-  // Camera — looking slightly down from the east end, calls to the left
+  // Camera
   const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 300);
   camera.position.set(0, 22, 28);
   camera.lookAt(0, 0, 0);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.07;
-  controls.minDistance   = 5;
-  controls.maxDistance   = 80;
-  controls.maxPolarAngle = Math.PI / 2 - 0.02;
+  controls.enableDamping  = true;
+  controls.dampingFactor  = 0.07;
+  controls.minDistance    = 5;
+  controls.maxDistance    = 80;
+  controls.maxPolarAngle  = Math.PI / 2 - 0.02;
   controls.target.set(0, 2, 0);
 
   // Lights
@@ -661,36 +818,131 @@ async function main() {
   const sun = new THREE.DirectionalLight(0xfff0e0, 2.8);
   sun.position.set(15, 35, 10);
   sun.castShadow = true;
-  sun.shadow.mapSize.width = sun.shadow.mapSize.height = 2048;
-  sun.shadow.camera.left = sun.shadow.camera.bottom = -35;
-  sun.shadow.camera.right = sun.shadow.camera.top   =  35;
-  sun.shadow.camera.far = 120;
+  sun.shadow.mapSize.width  = 2048;
+  sun.shadow.mapSize.height = 2048;
+  sun.shadow.camera.left   = -35;
+  sun.shadow.camera.right  =  35;
+  sun.shadow.camera.top    =  35;
+  sun.shadow.camera.bottom = -35;
+  sun.shadow.camera.far    = 120;
   scene.add(sun);
 
-  // Call side warm glow
   const callGlow = new THREE.PointLight(0xff5020, 1.5, 30);
-  callGlow.position.set(-8, 4, -8);
+  callGlow.position.set(-6, 4, -8);
   scene.add(callGlow);
 
-  // Put side cool glow
   const putGlow = new THREE.PointLight(0x2060ff, 1.5, 30);
-  putGlow.position.set(-8, 4, 8);
+  putGlow.position.set(-6, 4, 8);
   scene.add(putGlow);
 
-  // Street light (yellow along price line)
   const streetGlow = new THREE.PointLight(0xffe040, 0.8, 20);
   streetGlow.position.set(0, 1.5, 0);
   scene.add(streetGlow);
 
   // Build
-  const { buildingMeshes } = buildScene(scene, data);
-  updateHUD(data);
+  const fullData = processSlice(raw);
+  buildStatic(scene, fullData?.ticker || '—', fullData?.under || 0);
+  updateHUD(fullData);
+
+  const city = new City(scene);
+  city.update(fullData);
+
+  // Playback engine
+  const eng = new Engine(raw);
+
+  // ── TIMELINE UI ──
+  const tlw  = document.getElementById('tlw');
+  const tlfi = document.getElementById('tlfi');
+  const tlth = document.getElementById('tlth');
+  const tlti = document.getElementById('tlti');
+  const pbt  = document.getElementById('pbt');
+  const pbml = document.getElementById('pb-ml');
+  const pbtc = document.getElementById('pb-tc');
+  const bplay = document.getElementById('bplay');
+  const brst  = document.getElementById('brst');
+
+  // Build tick marks
+  tlti.innerHTML = '';
+  const step = Math.max(1, Math.floor(eng.total / 6));
+  for (let i = 0; i < eng.total; i += step) {
+    const pct = eng.total > 1 ? (i / (eng.total - 1)) * 100 : 0;
+    const sp = document.createElement('span');
+    sp.className  = 'tltl';
+    sp.style.left = pct + '%';
+    sp.textContent = eng.lbl(i);
+    tlti.appendChild(sp);
+  }
+
+  function uiUpdate() {
+    const pct = (eng.prog * 100).toFixed(1);
+    tlfi.style.width = pct + '%';
+    tlth.style.left  = pct + '%';
+    pbt.textContent  = eng.lbl(eng.currentMin);
+    pbml.textContent = `MIN ${eng.currentMin + 1} / ${eng.total}`;
+    pbtc.textContent = `${eng.upTo(eng.currentMin).length} trades`;
+    bplay.textContent = eng.playing ? '⏸' : '▶';
+    bplay.className   = eng.playing ? 'on' : '';
+  }
+
+  // Scrubber
+  let scrubbing = false;
+  function doScrub(e) {
+    const rc   = tlw.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width));
+    eng.seek(frac);
+    const sl = processSlice(eng.upTo(eng.currentMin));
+    city.update(sl);
+    updateHUD(sl);
+    uiUpdate();
+  }
+  tlw.addEventListener('mousedown', e => { scrubbing = true; eng.pause(); doScrub(e); });
+  window.addEventListener('mousemove', e => { if (scrubbing) doScrub(e); });
+  window.addEventListener('mouseup',   () => { scrubbing = false; });
+
+  bplay.addEventListener('click', () => {
+    if (eng.currentMin >= eng.total - 1) eng.restart();
+    eng.playing ? eng.pause() : eng.play();
+    bplay.textContent = eng.playing ? '⏸' : '▶';
+    bplay.className   = eng.playing ? 'on' : '';
+  });
+
+  brst.addEventListener('click', () => {
+    eng.restart();
+    const sl = processSlice(eng.upTo(0));
+    city.update(sl);
+    updateHUD(sl);
+    uiUpdate();
+  });
+
+  document.querySelectorAll('.spd').forEach(btn => {
+    btn.addEventListener('click', () => {
+      eng.speed = parseFloat(btn.dataset.s);
+      document.querySelectorAll('.spd').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+    });
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === ' ')           { e.preventDefault(); bplay.click(); }
+    if (e.key === 'ArrowLeft')   eng.seek(Math.max(0, eng.prog - 1 / (eng.total || 1)));
+    if (e.key === 'ArrowRight')  eng.seek(Math.min(1, eng.prog + 1 / (eng.total || 1)));
+  });
+
+  eng.onTick = minIdx => {
+    const sl = processSlice(eng.upTo(minIdx));
+    city.update(sl);
+    updateHUD(sl);
+    uiUpdate();
+  };
+
+  // Start at full view
+  eng.seek(1);
+  uiUpdate();
 
   // Raycaster
   const raycaster = new THREE.Raycaster();
-  const mouse = new THREE.Vector2(-9999, -9999);
-  let mx = 0, my = 0;
-  let hovered = null;
+  const mouse     = new THREE.Vector2(-9999, -9999);
+  let mx = 0, my = 0, hovered = null;
 
   canvas.addEventListener('mousemove', e => {
     mx = e.clientX; my = e.clientY;
@@ -699,7 +951,7 @@ async function main() {
   });
   canvas.addEventListener('mouseleave', () => {
     mouse.set(-9999, -9999);
-    hideTooltip();
+    hideTip();
   });
 
   window.addEventListener('resize', () => {
@@ -708,27 +960,18 @@ async function main() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Animate
+  // Animation loop
   let t = 0;
   function animate() {
     requestAnimationFrame(animate);
     t += 0.016;
 
-    // Pulse signals
-    scene.traverse(obj => {
-      if (obj.userData._beam) {
-        obj.material.opacity = 0.08 + Math.abs(Math.sin(t * 2.5 + obj.position.z)) * 0.18;
-      }
-      if (obj.userData._ring) {
-        obj.material.opacity = 0.3 + Math.sin(t * 3.0 + obj.position.x * 0.5) * 0.25;
-        const s = 1 + Math.sin(t * 2.0) * 0.07;
-        obj.scale.set(s, s, s);
-      }
-    });
+    eng.tick(performance.now());
+    city.animate(t);
 
-    // Hover
+    // Hover detection
     raycaster.setFromCamera(mouse, camera);
-    const hits = raycaster.intersectObjects(buildingMeshes, false);
+    const hits = raycaster.intersectObjects(city.meshes, false);
     if (hits.length > 0) {
       const mesh = hits[0].object;
       if (mesh !== hovered) {
@@ -737,20 +980,20 @@ async function main() {
         hovered._baseEI = hovered.material.emissiveIntensity;
         hovered.material.emissiveIntensity = 0.3;
       }
-      showTooltip(mesh.userData, mx, my);
+      if (mesh.userData.bucketIdx != null) showTip(mesh.userData, mx, my);
     } else {
       if (hovered) {
         hovered.material.emissiveIntensity = hovered._baseEI ?? 0;
         hovered = null;
       }
-      hideTooltip();
+      hideTip();
     }
 
     controls.update();
     renderer.render(scene, camera);
   }
 
-  document.getElementById('loading').style.display = 'none';
+  document.getElementById('load').style.display = 'none';
   animate();
 }
 
